@@ -884,6 +884,8 @@ def render_dashboard(st: dict) -> str:
 @media (prefers-color-scheme:dark){{:root{{--bg:#12151b;--card:#1b2029;--fg:#e6e9ef;--muted:#98a0ae;--line:#2c3340}}}}
 body{{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}}
 .wrap{{max-width:1100px;margin:0 auto;padding:20px 16px}}h1{{font-size:20px;margin:0 0 4px}}.sub{{color:var(--muted);margin-bottom:16px}}
+.portal-back{{display:inline-block;margin-bottom:12px;color:var(--muted);text-decoration:none}}
+.portal-back:hover,.portal-back:focus-visible{{color:var(--fg);text-decoration:underline}}
 .tiles{{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}}
 .tile,.card{{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}}
 .t-l{{color:var(--muted);font-size:12px}}.t-v{{font-size:22px;font-weight:600;margin:2px 0}}.t-s{{color:var(--muted);font-size:12px}}
@@ -896,6 +898,7 @@ th{{color:var(--muted);font-weight:500;border-top:none}}.num{{white-space:nowrap
 .legend span{{margin-right:14px;color:var(--muted);font-size:12px}}.legend i,.dot{{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}}
 .err{{color:var(--crit);font-size:12px}}
 </style></head><body><div class="wrap">
+<a class="portal-back" href="http://100.123.208.32:17172/portal">← 返回报表门户</a>
 <h1>NAS 存储与写盘</h1>
 <div class="sub">总体：{overall}（crit {counts.get("crit", 0)} · warn {counts.get("warn", 0)} · ok {counts.get("ok", 0)} · 未知 {counts.get("unknown", 0)}）· 更新于 {time.strftime("%F %H:%M:%S", time.localtime(now))} · 预算见 report-portal 仓库 monitor/projects.json</div>
 <div class="tiles">{tile_html}</div>
