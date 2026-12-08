@@ -1,0 +1,13 @@
+{
+  "format_version": 1,
+  "skill_id": "fleet-ops-domain-cert-maintenance-public",
+  "source": {
+    "repository": "commiao/fleet-ops",
+    "commit": "7414a19216d602b5e9637423de478affdb44e2a9",
+    "files": {
+      "skills/fleet-ops-domain-cert-maintenance-public/references/rules.md": "4c6c296db1f2ec7f94b661be8de5f960ac47ccf8d95a88a26927fdcbddc171f3",
+      "skills/fleet-ops-domain-cert-maintenance-public/references/handbook.md": "d20dd2b5ebcfc32abfa2dbee39e6043dabf1306e5eb48ed4f05b9de100cbf883"
+    }
+  },
+  "html_sha256": "5053153765eed261192c9829b1e0fa684dd996ce4da5ac1a8c6fd5407735eebd"
+}

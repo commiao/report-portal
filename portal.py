@@ -25,6 +25,9 @@ Sources are configured via the PORTAL_SOURCES env var (JSON). A sane default
 wires up kg-hub so the service runs out of the box.
 """
 import asyncio
+import hashlib
+from pathlib import Path
+import re
 import json
 import os
 import time
@@ -140,6 +143,13 @@ _DEFAULT_SOURCES = [
                     "http://100.123.208.32:17173/maintenance",
                 ),
                 "icon": "🔏",
+                "ready": True,
+            },
+            {
+                "name": "规则 / 使用手册",
+                "desc": "域名证书维护的统一规则、操作流程与跨工具协作说明",
+                "url": "/domain-cert-maintenance/guide",
+                "icon": "📖",
                 "ready": True,
             },
         ],
@@ -373,12 +383,30 @@ async def health(request: Request) -> JSONResponse:
     })
 
 
+GUIDE_ROOT = Path(__file__).resolve().parent / "guides"
+
+
+async def maintenance_guide(request: Request) -> HTMLResponse:
+    try:
+        meta = json.loads((GUIDE_ROOT / "domain-cert-maintenance.json").read_text())
+        body = (GUIDE_ROOT / "domain-cert-maintenance.html").read_bytes()
+        sha = meta["source"]["commit"]
+        if (meta["format_version"] != 1 or meta["skill_id"] != "fleet-ops-domain-cert-maintenance-public"
+                or not re.fullmatch(r"[0-9a-f]{40}", sha)
+                or hashlib.sha256(body).hexdigest() != meta["html_sha256"]):
+            raise ValueError("Guide snapshot validation failed")
+    except (OSError, ValueError, KeyError, TypeError):
+        return HTMLResponse("维护手册暂不可用，请稍后重试。", status_code=503)
+    return HTMLResponse(body, headers={"Cache-Control": "no-store", "X-Guide-Source-Commit": sha})
+
+
 app = Starlette(
     debug=False,
     routes=[
         Route("/", portal, methods=["GET"]),
         Route("/portal", portal, methods=["GET"]),
         Route("/health", health, methods=["GET"]),
+        Route("/domain-cert-maintenance/guide", maintenance_guide, methods=["GET"]),
     ],
 )
 
