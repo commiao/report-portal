@@ -129,6 +129,22 @@ _DEFAULT_SOURCES = [
         ],
     },
     {
+        "id": "domain-cert-maintenance",
+        "name": "域名与证书",
+        "cards": [
+            {
+                "name": "域名与证书维护",
+                "desc": "到期风险、自动续期、巡检状态与维护待办",
+                "url": os.environ.get(
+                    "DOMAIN_CERT_MAINTENANCE_URL",
+                    "http://100.123.208.32:17173/maintenance",
+                ),
+                "icon": "🔏",
+                "ready": True,
+            },
+        ],
+    },
+    {
         "id": "model-gateway",
         "name": "模型与凭证",
         "cards": [
