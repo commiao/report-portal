@@ -20,7 +20,9 @@
 - **加一个数据源** = 在 `PORTAL_SOURCES` 加一条，门户代码不动。
 - **加一个报表** = 在那个源的 `/portal_manifest` 里加一张卡（+ 该源自己写 `/dashboard/*` 处理器）。
 
-域名与证书维护以独立卡片接入门户，查看到期风险、自动续期、巡检状态与关联待办。页面由维护服务提供；可用 `DOMAIN_CERT_MAINTENANCE_URL` 覆盖卡片目标地址。
+域名与证书维护以独立卡片接入门户，查看到期风险、自动续期、巡检状态与关联待办。页面由维护服务提供；可用 `DOMAIN_CERT_MAINTENANCE_URL` 覆盖卡片目标地址。 同组“规则 / 使用手册”由本门户提供，地址 `/domain-cert-maintenance/guide`。规范来自 fleet-ops 的 `fleet-ops-domain-cert-maintenance-public` Skill，不从运行目录手改。
+
+更新手册：先合入 fleet-ops 主干，再运行 `python3 deploy/refresh_maintenance_guide.py --fleet-repo <fleet-ops> --ref <已核实主干提交>`，提交生成的 `guides/` 文件并发布。来源SHA和原文摘要随快照保存，服务校验HTML摘要；缺失或损坏返回503，不冒充有效手册。
 
 ## 源配置
 

@@ -8,6 +8,7 @@ COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
 
 COPY portal.py /app/portal.py
+COPY guides /app/guides
 COPY nas_monitor.py /app/nas_monitor.py
 COPY monitor /app/monitor
 

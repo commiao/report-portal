@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>域名与证书维护 · 规则 / 使用手册</title><style>
+:root{color-scheme:light dark}*{box-sizing:border-box}body{font:15px/1.75 system-ui,"PingFang SC",sans-serif;background:Canvas;color:CanvasText;margin:0}main{max-width:1080px;margin:auto;padding:26px 22px}h1{font-size:26px}h2{font-size:23px;margin-top:34px}h3{font-size:18px;margin-top:24px}a{color:LinkText}nav{display:flex;gap:16px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid GrayText}section{scroll-margin-top:20px}p,li{overflow-wrap:anywhere}.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border:1px solid color-mix(in srgb,CanvasText 24%,transparent);padding:9px 12px;text-align:left;vertical-align:top}th{background:color-mix(in srgb,CanvasText 7%,transparent)}pre{overflow:auto;padding:14px;border-radius:9px;background:color-mix(in srgb,CanvasText 7%,transparent)}code{font-size:.9em}footer{margin:36px 0 12px;color:GrayText;font-size:13px;overflow-wrap:anywhere}@media(max-width:600px){main{padding:18px 14px}h1{font-size:22px}th,td{min-width:120px}}@media print{nav{display:none}main{max-width:none;padding:0}}
+</style></head><body><main><a href="/portal">← 报表门户</a><h1>域名与证书维护</h1><p>统一规则与使用手册 · 人工和各AI工具共用一份规范</p><nav aria-label="手册导航"><a href="#rules">统一规则</a><a href="#manual">使用手册</a><a href="http://100.123.208.32:17173/maintenance">查看维护状态</a></nav><section id="rules" aria-label="统一规则"><h2>域名与证书统一维护规则</h2>
+<p>本规则约束统一维护系统的操作和验收。它不替代实际服务配置；日期、资产范围和自动化状态以当前台账及新鲜观测为准，不把本手册当实时资产列表。</p>
+<h3>统一来源与职责</h3>
+<div class="table"><table><thead><tr><th>内容</th><th>正本或运行入口</th><th>维护要求</th></tr></thead><tbody><tr><td>规则、使用手册、Skill</td><td>fleet-ops 的 skills/fleet-ops-domain-cert-maintenance-public/</td><td>同一版本分发到工具；门户展示从已核实主干生成的快照</td></tr><tr><td>资产登记</td><td>fleet-ops 的 config/domain-cert-assets.json</td><td>不含私钥或API秘密；标明未确认项及证据</td></tr><tr><td>统一巡检与事件</td><td>task-hub 的 /maintenance/status</td><td>一个持久化事件供各工具接手，不各建一套告警数据库</td></tr><tr><td>人工查看入口</td><td>报表门户 /portal</td><td>独立维护卡及规则手册入口；task-hub保留任务协作能力</td></tr><tr><td>续期执行</td><td>对应设备现有ACME客户端和受控定时器</td><td>逐设备配置、部署和验收；中心只读状态接口不执行续期</td></tr></tbody></table></div>
+<h3>资产登记与权限</h3>
+<p>登记对象分别包括注册域名和每个实际服务证书端点。证书、域名续费、DNS托管及服务部署不是同一件事。</p>
+<ul><li>域名记录注册商、可辨识的账号提示、到期来源、DNS提供方、续费方式及证据时间；域名拼写、归属和到期未知时明确留空或未确认，不从相似拼写推定所有权。</li><li>服务证书记录访问主机名、连接地址、端口、设备、消费方和维护方式；同一证书服务多个协议时分别核实消费方。</li><li><code>public</code> 仅表示全局可用。明确 <code>ownership=self</code>、<code>project.id/name=fleet-ops</code>、<code>scope=global</code>；不携带其他设备的绝对项目绑定或凭据。</li><li>DNS自动化优先采用该域名/验证记录所需的受限权限或验证记录委派。不得借用公司身份替代个人账号授权，不把秘密放入清单、Skill、手册、日志或URL。</li><li>域名自动扣费或改变付款安排须在对应授权范围内办理；证书维护授权不自动包含付款授权。已有授权覆盖的动作持续执行，新凭据或登录确实缺失时才请求补充。</li></ul>
+<h3>巡检、阈值与未知状态</h3>
+<p>统一巡检当前默认每6小时运行。以接口返回的周期、最近成功时间、每资产时间和阈值为准，不以进程存在或页面能打开证明巡检有效。</p>
+<ul><li>常规证书默认提前30天警告、7天紧急；短寿命证书分别按实际寿命的三分之一和六分之一缩小，取与30/7天中的较小值。当前精确判定读取 <code>warning_days</code>、<code>critical_days</code>，不能给6天证书固定套用30天阈值。</li><li>域名注册默认60天警告、7天紧急；RDAP可用时读取注册信息，人工来源需验证新鲜度。注册资料过期或归属缺失保持未确认，不用证书到期日代替域名到期日。</li><li><code>worker.stale</code>、<code>running_overdue</code>、<code>error</code>、未启用或资产 <code>stale</code> 均要出声；返回中的有效期不抵消TLS校验失败。</li><li>同进程watchdog只能覆盖巡检线程等局部故障，不能证明NAS或整个服务宕机仍会报警。跨主机探针需另行配置并实际验收。</li><li>修改周期、阈值或新鲜度策略时，同步修改实现与必要测试，再发布；只改文档不能改变线上判定。</li></ul>
+<h3>事件、提醒与跨工具接手</h3>
+<p>复用接口返回的 <code>incident.task_id</code> 和覆盖待办；没有对应任务时先查重，再登记。开始处理已登记任务先取得租约，后续调用带同一会话标识。工具切换使用任务上下文与正式证据，不依赖另一个聊天的口头结论。</p>
+<ul><li>风险未消除时继续同一事件；被提前关闭但仍失败的事件可能重新生成，不为清空看板强行关闭。</li><li>提醒“送达”必须有发送方的业务成功回执；HTTP200、后台线程运行或旧回执不能证明本次消息已送达。失败保留待重试，按现有周期重试，不另写竞争发送器。</li><li>处理人记录续期、部署和验收事实。监控报告恢复不自动替人关闭任务；记录未覆盖设备或消费方。</li><li>保留原有报警目的地和会话授权边界，新增外发范围另行核实；本手册不包含Webhook或签名密钥。</li></ul>
+<h3>续期与部署</h3>
+<p>先盘点现有timer/cron、ACME插件、证书lineage和部署钩子，不能因任务名不含certbot/acme就判断没有定时器。识别每个将被写入的路径，并确认回滚不会覆盖其他人的新改动。</p>
+<ul><li>续期测试可用时先验证挑战与真实部署钩子；测试环境成功不等于生产自然续期已发生，不能将staging证书部署到生产。</li><li>定时器错峰和ACME客户端自身随机等待要与执行超时一起核实；避免重复随机等待使续期在挑战前被杀。参数以实机客户端支持情况为准。</li><li>部署钩子先验证配置，再按服务契约重载/替换，随后严格验证实际提供的证书与受影响服务。只读状态工具不承担这些写入。</li><li>域名端点检查SNI、SAN和信任链；IP端点同时核实正常IP/无SNI连接。磁盘证书正确不能证明服务选中了它。</li><li>为某服务修复证书时，不把无DNS、无对应SAN的历史别名偷偷算作通过，也不让该历史别名阻断另一张已声明证书的全部续期钩子。将其作为独立缺口处理。</li><li>DSM系统、WebDAV、Drive、FTPS等证书绑定和客户端地址分别确认；TCP证书检查不能代替UDP协议功能验收。</li></ul>
+<h3>验收、回滚与证据</h3>
+<div class="table"><table><thead><tr><th>阶段</th><th>合格证据</th><th>不能替代它的结论</th></tr></thead><tbody><tr><td>签发/续期</td><td>对应挑战及客户端结果；明确测试或生产</td><td>文件存在、命令已发出</td></tr><tr><td>部署</td><td>钩子执行、配置校验、实际服务版本/文件</td><td>只上传到某个目录</td></tr><tr><td>TLS</td><td>外部实际端点严格校验及证书指纹/有效期</td><td>只读磁盘pem、跳过信任校验</td></tr><tr><td>消费方</td><td>受影响协议或客户端的对应功能验证</td><td>另一个端点正常</td></tr><tr><td>自动化</td><td>timer有效、挑战/钩子已验、真实端点一致</td><td>仅添加定时任务</td></tr><tr><td>自然续期</td><td>未来实际运行、证书变化与服务再次验收</td><td>staging dry-run成功</td></tr></tbody></table></div>
+<p>先区分任务目标：故障修复以部署、实际TLS、受影响消费方和新鲜巡检恢复为关闭条件；自动化接入以定时执行配置、挑战/钩子测试和线上验收为关闭条件，并单列未来自然续期未观察；目标明确要求观察自然续期的任务，须等对应真实运行证据后关闭。一次修复未改变资产登记事实时，只追加证据、任务日志并刷新观测，不为关单重发不变的资产配置。</p>
+<p>备份覆盖源码/配置/部署绑定等所有写入目标；涉及数据或服务生命周期时按该服务契约补齐一致性备份和排空。回滚核对摘要及外部编辑，保留切换后新增的任务，不默认用旧DB覆盖当前数据。新建能力无旧版本时，以移除本次新建入口/定时器等可逆变更作为回退，保留证据。</p>
+<p>证据写入所属项目既定的私有任务目录，至少记录来源提交、操作者、影响面、备份/回滚、真实命令及结果、线上证书、消费方、巡检反映及剩余缺口。缺少人工批次或其他规定检查如实标记，不补造身份或历史批准。既有一次发布的特许不是未来所有维护的默认豁免。</p></section>
+<section id="manual" aria-label="使用手册"><h2>域名与证书维护使用手册</h2>
+<p>日常查看和处理共用<a href="#rules">统一规则</a>。本手册适用于人工和不同AI工具；实时资产、期限和待办以系统当前观测为准。</p>
+<h3>从哪里看</h3>
+<p>打开<a href="http://100.123.208.32:17172/portal">报表门户</a>，选择“域名与证书维护”；同组“规则 / 使用手册”打开本文与规则。门户需在已授权网络内可达。维护页可返回门户。</p>
+<div class="table"><table><thead><tr><th>页面信息</th><th>怎么理解</th></tr></thead><tbody><tr><td>正常</td><td>这次实际端点/注册检查通过，不代表所有资产已盘点</td></tr><tr><td>临近到期/紧急</td><td>按剩余时间和实际证书寿命处理，优先看关联待办</td></tr><tr><td>未确认</td><td>资料、可达性或新鲜度不足，需要核实，不等于没问题</td></tr><tr><td>自动续期已验收</td><td>对应自动化及部署链有验收证据；仍需观察之后的自然运行</td></tr><tr><td>资产覆盖范围</td><td>已登记之外仍待盘点的账号、设备或服务</td></tr><tr><td>巡检心跳</td><td>最近完整成功及周期；过期结果不能当当前健康</td></tr><tr><td>飞书送达/待重试</td><td>发送回执及积压状态，不等同于风险已解决</td></tr></tbody></table></div>
+<p>只查看状态无需点击续期或执行命令。列表可筛选需处理的资产，打开其关联待办查看历史与下一步。</p>
+<h3>对AI工具怎么说</h3>
+<ul><li>“用 $fleet-ops-domain-cert-maintenance-public 看当前域名证书风险，只读。”</li><li>“接手这个证书维护待办，核对现有定时器，再修复并完成线上验收。”</li><li>“把这个新域名和服务证书登记到统一台账，明确还没验证的消费方。”</li><li>“核实这张证书是否真正自动续期和部署，不只看证书文件。”</li></ul>
+<p>Skill标识必须保持完整，目录、frontmatter和manifest一致。各工具使用同一共享版本；已有聊天未重新发现新Skill时，刷新该工具会话或技能连接，再明确调用。不要另复制一份不带项目前缀/范围后缀的别名包。</p>
+<p>工具优先用只读 <code>maintenance_status</code>。没有该MCP时读取已核实的状态API：</p>
+<pre><code>GET http://100.123.208.32:17173/maintenance/status</code></pre>
+<p>该接口只读，不会签发、部署或付款。无法连接时说明当前不可达，先确认网络与授权连接，不以旧聊天中的数字回答“现在正常”。</p>
+<h3>收到提醒后</h3>
+<ol><li>打开维护页，确认资产、端点、最近检查、剩余时间和关联待办；同时看心跳及覆盖缺口。</li><li>在task-hub接手已有事件。AI用 <code>task_resume</code> 获取租约和上下文，后续带相同session；人工或其他工具接手后也沿用同一事件，不重复登记同一风险。</li><li>核实问题属于注册续费、DNS、签发、部署绑定、服务选证书还是客户端消费。记录现有自动化，不凭名称过滤判断不存在。</li><li>在当前授权范围内完成备份、修复和对应验收；真实权限/账户连接缺失时记录依赖，并继续不依赖它的工作。</li><li>确认台账/发布快照和新鲜巡检反映真实结果，再附证据关闭已达成事件。其他服务或设备未验时列出边界和待办。</li></ol>
+<h3>新增或修改资产</h3>
+<p>正本是 <a href="https://github.com/commiao/fleet-ops/blob/main/config/domain-cert-assets.json">fleet-ops资产台账</a>，修改走该仓库独立任务分支和主干审查。填写注册域名与每个真实服务端点、设备、消费方、维护方式和证据；未知值保留未确认，凭据只保存在已有秘密存储。</p>
+<p>资产正本合入主干后，在task-hub仓库用其现有生成器生成固定来源的快照：</p>
+<pre><code>python3 deploy/refresh_maintenance_assets.py --fleet-repo &lt;fleet-ops路径&gt; --ref &lt;已核实主干提交&gt;</code></pre>
+<p>提交生成结果、通过相应测试和受控发布后，再从维护页核对新记录。不要只改本机JSON或运行目录。手册不会代替这次记录的发布验收。</p>
+<h3>接通自动续期</h3>
+<p>先确定注册/DNS账号授权、支持的挑战方式、已有客户端和lineage。逐设备建立“检查到期 → 挑战/续期 → 部署钩子 → 线上TLS → 消费方”的链路；后台中心只汇总状态和事件。</p>
+<ul><li>DNS验证优先使用受限API或验证记录委派；当前人工DNS流程没有完成无人值守改造时继续标明人工维护。</li><li>复用现有timer/cron，核实频率、错峰、超时、失败日志及部署钩子；测试挑战和钩子适用时实际执行一次。</li><li>对外检查服务实际提供的证书、SNI/IP、指纹和有效期。WebDAV等还要做对应功能验收，不能用其他HTTPS服务替代。</li><li>台账只有在对应验收完成后才登记自动化已验收；未来自然续期尚未发生就明确写未观察，后续用实际运行证据更新。</li></ul>
+<h3>常见判断</h3>
+<div class="table"><table><thead><tr><th>看到的现象</th><th>应继续核实</th></tr></thead><tbody><tr><td>磁盘证书新，浏览器仍报错</td><td>实际服务证书绑定、SNI/默认vhost、链及客户端地址</td></tr><tr><td>域名HTTPS正常，IP失败</td><td>IP SAN及正常无SNI连接，不跳过严格校验</td></tr><tr><td>dry-run等很久</td><td>客户端随机等待、timer错峰、超时和挑战日志</td></tr><tr><td>没搜到certbot定时器</td><td>查自定义unit、cron及现有部署钩子，不立刻再建一个</td></tr><tr><td>签发成功但某个客户端失败</td><td>消费方地址、协议、缓存/重载及该服务的独立证书绑定</td></tr><tr><td>旧别名没DNS</td><td>独立登记缺口，确认是否继续使用并核实对应SAN</td></tr><tr><td>页面能打开但数据很旧</td><td>看巡检心跳和资产时间；另核实整机宕机独立探针覆盖</td></tr></tbody></table></div>
+<h3>手册和Skill如何更新</h3>
+<p>规范正本在 fleet-ops 的 <code>skills/fleet-ops-domain-cert-maintenance-public/</code>。工具读取包内规则/手册；门户使用从同一已核实主干提交生成的只读说明页，页尾标明来源版本。更新规范后重新验证Skill并经现有技能同步发布，同时刷新门户说明快照；不在各工具或NAS安装目录手改。</p>
+<p>分发验收分层记录：受控产物、本机正本、工具入口、全新下载共享快照及其他设备。摘要相同才能记已同步；设备离线或连接不可达记待同步/未验证，不能用本机安装或共享库上传成功证明远端已加载。</p></section><footer>Skill：<code>fleet-ops-domain-cert-maintenance-public</code><br>规范来源：fleet-ops 主干版本 <code>7414a19216d602b5e9637423de478affdb44e2a9</code>。这是固定版本的说明页；实时资产与风险请查看维护状态。</footer></main></body></html>
