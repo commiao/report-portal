@@ -132,6 +132,19 @@ _DEFAULT_SOURCES = [
         ],
     },
     {
+        "id": "deployments",
+        "name": "部署发布",
+        "cards": [
+            {
+                "name": "部署发布",
+                "desc": "查看待发布提交、发起批次部署并跟踪发布结果",
+                "url": os.environ.get("DEPLOYMENTS_URL", "http://100.123.208.32:17173/deployments"),
+                "icon": "🚀",
+                "ready": True,
+            },
+        ],
+    },
+    {
         "id": "domain-cert-maintenance",
         "name": "域名与证书",
         "cards": [
